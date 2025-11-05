@@ -1,0 +1,29 @@
+origin:
+real    0m0.186s
+user    0m0.352s
+sys     0m0.165s
+
+all:
+real    0m34.957s
+user    0m1.120s
+sys     1m5.654s
+
+uprobe:unlock
+real    0m20.275s
+user    0m0.776s 
+sys     0m39.248s
+
+uretprobe:lock
+real    0m6.612s
+user    0m0.597s
+sys     0m22.434s
+
+uprobe:lock
+real    0m3.483s
+user    0m0.903s
+sys     0m12.424s
+
+uprobe + uretprobe:lock
+real    0m8.573s
+user    0m0.463s
+sys     0m27.656s
