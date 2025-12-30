@@ -1,0 +1,12 @@
+Benchmark     Threads  Native(ops/s) lhandoff(ops/s)  Native(us/op) lhandoff(us/op)  Speedup
+-----------   ------- -------------- --------------- -------------- ---------------  -------
+fillrandom          1         487092          478240          2.053           2.091     .98x
+fillrandom          2         102280          191717          9.777           5.216    1.87x
+fillrandom          4          29863           41274         33.486          24.228    1.38x
+fillrandom          8          19965           17278         50.086          57.875     .86x
+fillrandom         16           7087            8687        141.102         115.111    1.22x
+readrandom          1         374391          362187          2.671           2.761     .96x
+readrandom          2         258397          230361          3.870           4.341     .89x
+readrandom          4         115713          140567          8.642           7.114    1.21x
+readrandom          8          80218          116658         12.466           8.572    1.45x
+readrandom         16          46711           63067         21.408          15.856    1.35x

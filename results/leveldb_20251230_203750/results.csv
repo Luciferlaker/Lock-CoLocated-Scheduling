@@ -1,0 +1,17 @@
+benchmark,threads,mode,ops_per_sec,micros_per_op
+fillrandom,1,native,495540,2.018
+fillrandom,1,lhandoff,476190,2.100
+fillrandom,2,native,68951,14.503
+fillrandom,2,lhandoff,48560,20.593
+fillrandom,4,native,30589,32.691
+fillrandom,4,lhandoff,16021,62.417
+fillrandom,8,native,16814,59.474
+fillrandom,8,lhandoff,7249,137.945
+fillrandom,16,native,6935,144.189
+fillrandom,16,lhandoff,4162,240.215
+fillrandom,32,native,3491,286.428
+fillrandom,32,lhandoff,2292,436.284
+fillrandom,64,native,1627,614.543
+fillrandom,64,lhandoff,1169,854.913
+fillrandom,128,native,898,1113.371
+fillrandom,128,lhandoff,639,1564.359

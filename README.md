@@ -1,6 +1,6 @@
 # lhandoff - Lock Handoff with sched_ext
 
-基于 sched_ext 的用户态锁优化方案，实现 CPU-local handoff 和临界区 owner 调度偏置。
+基于 sched_ext 的调度优化方案，实现临界区 owner 调度偏置（本分支不包含 liblh）。
 
 ## 架构
 
@@ -13,27 +13,15 @@
               ┌───────────────┴───────────────┐
               ▼                               ▼
 ┌─────────────────────────┐     ┌─────────────────────────────────┐
-│      liblh.so           │     │      scx_lhandoff (BPF)         │
-│  LD_PRELOAD 锁 shim     │     │  sched_ext 调度器               │
-│  - 拦截 pthread_mutex   │     │  - LOCKWAIT_DSQ per-cpu         │
-│  - 发布 hints (mmap)    │     │  - waiter 定向 dispatch         │
-│  - yield + 降级策略     │     │  - IN_CS owner 偏置             │
+│      launcher           │     │      scx_lhandoff (BPF)         │
+│  allowlist TGID         │     │  sched_ext 调度器               │
+│  控制运行范围           │     │  - owner 偏置                   │
 └─────────────────────────┘     └─────────────────────────────────┘
-              │                               │
-              └───────────┬───────────────────┘
-                          ▼
-              ┌─────────────────────────┐
-              │   Shared Memory (mmap)  │
-              │  - lock_table           │
-              │  - waiter_table         │
-              │  - cs_table             │
-              └─────────────────────────┘
 ```
 
 ## 组件
 
 - `launcher/` - 控制进程，负责 fork、加载 scx、管理 allowlist
-- `liblh/` - LD_PRELOAD 库，拦截 pthread_mutex 并发布 hints
 - `scx/` - sched_ext BPF 调度器
 - `common/` - 共享数据结构定义
 

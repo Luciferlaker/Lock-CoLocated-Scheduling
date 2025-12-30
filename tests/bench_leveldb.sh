@@ -6,12 +6,12 @@ set -e
 DB_BENCH="/home/jz/test/test/leveldb/build/db_bench"
 SCRIPT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 LAUNCHER="$SCRIPT_DIR/launcher/lh_launcher"
-LIBLH="$SCRIPT_DIR/liblh/liblh.so"
 BPF_OBJ="$SCRIPT_DIR/scx/scx_lhandoff.bpf.o"
 NUM=100000
 DB_DIR="/tmp/leveldb_bench"
 
 THREADS=(1 2 4 8 16 32 64 128 256)
+#THREADS=(1 2 4 8 16)
 
 # 输出目录
 TIMESTAMP=$(date +%Y%m%d_%H%M%S)
@@ -95,7 +95,7 @@ run_lhandoff() {
 
     cleanup_db
 
-    local output=$(sudo $LAUNCHER -b $BPF_OBJ -l $LIBLH $DB_BENCH --benchmarks=$benchmark --threads=$threads --num=$NUM --db=$DB_DIR $extra_args 2>&1)
+    local output=$(sudo $LAUNCHER -b $BPF_OBJ $DB_BENCH --benchmarks=$benchmark --threads=$threads --num=$NUM --db=$DB_DIR $extra_args 2>&1)
     echo "$output" > "$log_file"
     extract_result "$output" "$benchmark"
 }
@@ -134,7 +134,7 @@ for t in "${THREADS[@]}"; do
     echo -n "native=$ops_n ops/s, "
     echo "readrandom,$t,native,$ops_n,$us_n" >> $RESULT_FILE
 
-    output=$(sudo $LAUNCHER -b $BPF_OBJ -l $LIBLH $DB_BENCH --benchmarks=readrandom --threads=$t --num=$NUM --db=$DB_DIR --use_existing_db=1 2>&1)
+    output=$(sudo $LAUNCHER -b $BPF_OBJ $DB_BENCH --benchmarks=readrandom --threads=$t --num=$NUM --db=$DB_DIR --use_existing_db=1 2>&1)
     echo "$output" > "$LOG_DIR/readrandom_t${t}_lhandoff.log"
     result=$(extract_result "$output" "readrandom")
     ops_l=$(echo $result | awk '{print $1}')

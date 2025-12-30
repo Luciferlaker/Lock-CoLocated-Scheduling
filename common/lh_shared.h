@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0 OR MIT */
 /*
  * lhandoff - 共享数据结构定义
- * 用户态 (liblh.so) 和内核态 (scx_lhandoff) 共享
+ * 用户态 (可选) 和内核态 (scx_lhandoff) 共享
  */
 #ifndef __LH_SHARED_H
 #define __LH_SHARED_H

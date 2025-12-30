@@ -1,5 +1,7 @@
 # LevelDB db_bench 性能测试报告
 
+> 注意：本分支仅保留 scx 与 launcher，liblh 已移除；文档中涉及 liblh 的分析仅供历史参考。
+
 ## 实验环境
 
 - **内核版本**: Linux 6.16.12-061612-generic

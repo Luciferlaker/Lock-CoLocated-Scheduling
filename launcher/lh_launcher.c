@@ -23,11 +23,7 @@ static struct bpf_link *g_ops_link = NULL;
 static struct bpf_link *g_fork_link = NULL;
 static pid_t g_child_pid = -1;
 
-/* Map fds */
 static int g_allowed_tgids_fd = -1;
-static int g_lock_table_fd = -1;
-static int g_waiter_table_fd = -1;
-static int g_cs_table_fd = -1;
 
 static void cleanup(void)
 {
@@ -83,26 +79,6 @@ static int load_bpf(const char *bpf_path)
         return -1;
     }
 
-    /* 设置全局变量 */
-    map = bpf_object__find_map_by_name(g_obj, ".rodata");
-    if (map) {
-        /* 设置 nr_cpus 和 hash_salt */
-        u32 nr_cpus = get_nr_cpus();
-        u64 hash_salt = 0x12345678deadbeef;
-        
-        /* rodata 在 load 前设置 */
-        struct {
-            u32 nr_cpus;
-            u32 pad;
-            u64 hash_salt;
-        } rodata = { nr_cpus, 0, hash_salt };
-        
-        err = bpf_map__set_initial_value(map, &rodata, sizeof(rodata));
-        if (err) {
-            fprintf(stderr, "[launcher] Warning: Failed to set rodata: %d\n", err);
-        }
-    }
-
     /* 加载 BPF 程序 */
     err = bpf_object__load(g_obj);
     if (err) {
@@ -115,15 +91,6 @@ static int load_bpf(const char *bpf_path)
     /* 获取 map fds */
     map = bpf_object__find_map_by_name(g_obj, "allowed_tgids");
     if (map) g_allowed_tgids_fd = bpf_map__fd(map);
-
-    map = bpf_object__find_map_by_name(g_obj, "lock_table");
-    if (map) g_lock_table_fd = bpf_map__fd(map);
-
-    map = bpf_object__find_map_by_name(g_obj, "waiter_table");
-    if (map) g_waiter_table_fd = bpf_map__fd(map);
-
-    map = bpf_object__find_map_by_name(g_obj, "cs_table");
-    if (map) g_cs_table_fd = bpf_map__fd(map);
 
     /* Attach struct_ops (sched_ext) */
     map = bpf_object__find_map_by_name(g_obj, "lhandoff_ops");
@@ -177,27 +144,22 @@ static void print_usage(const char *prog)
     fprintf(stderr, "Usage: %s [options] <program> [args...]\n", prog);
     fprintf(stderr, "Options:\n");
     fprintf(stderr, "  -b <path>   BPF object file (default: ./scx/scx_lhandoff.bpf.o)\n");
-    fprintf(stderr, "  -l <path>   liblh.so path (default: ./liblh/liblh.so)\n");
     fprintf(stderr, "  -h          Show this help\n");
 }
 
 int main(int argc, char *argv[])
 {
     const char *bpf_path = "./scx/scx_lhandoff.bpf.o";
-    const char *liblh_path = "./liblh/liblh.so";
     int opt;
 
     /* 使用 '+' 前缀让 getopt 在遇到非选项参数时停止 */
-    while ((opt = getopt(argc, argv, "+hb:l:")) != -1) {
+    while ((opt = getopt(argc, argv, "+hb:")) != -1) {
         switch (opt) {
         case 'h':
             print_usage(argv[0]);
             return 0;
         case 'b':
             bpf_path = optarg;
-            break;
-        case 'l':
-            liblh_path = optarg;
             break;
         default:
             print_usage(argv[0]);
@@ -261,22 +223,6 @@ int main(int argc, char *argv[])
         kill(g_child_pid, SIGKILL);
         return 1;
     }
-
-    /* 设置环境变量 */
-    char env_buf[64];
-    
-    snprintf(env_buf, sizeof(env_buf), "%d", g_lock_table_fd);
-    setenv("LH_LOCK_TABLE_FD", env_buf, 1);
-    
-    snprintf(env_buf, sizeof(env_buf), "%d", g_waiter_table_fd);
-    setenv("LH_WAITER_TABLE_FD", env_buf, 1);
-    
-    snprintf(env_buf, sizeof(env_buf), "%d", g_cs_table_fd);
-    setenv("LH_CS_TABLE_FD", env_buf, 1);
-    
-    setenv("LH_HASH_SALT", "12345678deadbeef", 1);
-    setenv("LH_ENABLED", "1", 1);
-    setenv("LD_PRELOAD", liblh_path, 1);
 
     fprintf(stderr, "[launcher] Resuming child...\n");
 

@@ -1,0 +1,7 @@
+benchmark,threads,mode,ops_per_sec,micros_per_op
+fillrandom,1,native,490918,2.037
+fillrandom,1,lhandoff,N/A,N/A
+fillrandom,2,native,107933,9.265
+fillrandom,2,lhandoff,N/A,N/A
+fillrandom,4,native,41715,23.972
+fillrandom,4,lhandoff,N/A,N/A
